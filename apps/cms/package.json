@@ -23,12 +23,12 @@
     "next": "15.4.11",
     "payload": "3.88.0",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@types/node": "22.15.3",
     "@types/react": "19.1.2",
-    "@types/react-dom": "19.1.2",
+    "@types/react-dom": "19.2.4",
     "eslint": "9.32.0",
     "eslint-config-next": "15.4.11",
     "typescript": "5.8.3",
