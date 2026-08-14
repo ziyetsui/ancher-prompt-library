@@ -1,0 +1,29 @@
+# Dependencies and package-manager artifacts
+node_modules/
+.pnpm-store/
+
+# Local environment and service state
+.env
+.env.local
+.env.*.local
+!.env.example
+postgres-data/
+
+# Next.js and Payload build artifacts
+.next/
+.wrangler/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Private research inputs and generated local review artifacts
+imports/
+exports/
+references/
+.gba/
+
+# Logs and editor/OS state
+*.log
+.DS_Store
+.idea/
+.vscode/

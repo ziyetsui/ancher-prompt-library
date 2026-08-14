@@ -1,0 +1,42 @@
+name: Request a takedown or rights review
+description: Ask Ancher to remove or restrict public content, attribution, or media.
+title: "[Takedown] "
+labels: ["intake", "rights", "takedown"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post private legal documents, government identifiers, payment details, credentials, or personal contact details in this public form. Maintainers will move sensitive follow-up to a private channel described in DATA-POLICY.md.
+  - type: input
+    id: ancher-url
+    attributes:
+      label: Ancher page, media, or public data URL to review
+    validations:
+      required: true
+  - type: input
+    id: original-source
+    attributes:
+      label: Original source or rights evidence URL
+      description: A public link is preferred. Do not attach confidential material here.
+  - type: dropdown
+    id: request-type
+    attributes:
+      label: Request type
+      options: [Remove copied text, Remove media, Correct attribution, Privacy concern, Rights unclear, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason for the request
+    validations:
+      required: true
+  - type: checkboxes
+    id: declaration
+    attributes:
+      label: Declaration
+      options:
+        - label: I confirm the information above is accurate to the best of my knowledge.
+          required: true
+        - label: I understand this is a public intake record and will not include sensitive information.
+          required: true

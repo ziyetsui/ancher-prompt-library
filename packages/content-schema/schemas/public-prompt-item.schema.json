@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ancher.us/schemas/public-prompt-item.schema.json",
+  "title": "Ancher public PromptItem projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projectionSchemaVersion",
+    "id",
+    "slug",
+    "contentRevisionHash",
+    "contentHash",
+    "locale",
+    "content",
+    "models",
+    "taxonomyTermIds",
+    "sources",
+    "media",
+    "provenance",
+    "canonicalNoindex"
+  ],
+  "properties": {
+    "projectionSchemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,127}$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "contentRevisionHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "contentHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "locale": { "type": "string", "minLength": 2, "maxLength": 16 },
+    "content": { "type": "object" },
+    "models": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "taxonomyTermIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "primaryOutcomeId": { "type": "string", "minLength": 1 },
+    "sources": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+    "media": { "type": "array", "items": { "type": "object" } },
+    "provenance": { "type": "object" },
+    "generator": { "type": "object" },
+    "canonicalNoindex": { "enum": ["index", "noindex"] }
+  }
+}

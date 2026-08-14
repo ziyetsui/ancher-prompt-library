@@ -1,0 +1,55 @@
+import type { CollectionConfig } from 'payload'
+
+import { evidenceGovernanceWrite, protectedEvidenceWrite, publicSourceRead, rawEvidenceRead } from '@/access'
+import { protectSourceEvidence, revokeForSourceEvidenceChange } from '@/hooks'
+
+export const SourcePosts: CollectionConfig = {
+  slug: 'sourcePosts',
+  admin: { useAsTitle: 'canonicalPermalink', defaultColumns: ['source', 'externalPostID', 'authorHandle', 'availability', 'rightsState'] },
+  access: { create: evidenceGovernanceWrite, read: publicSourceRead, update: evidenceGovernanceWrite, delete: () => false },
+  indexes: [{ fields: ['source', 'externalPostID'], unique: true }],
+  hooks: { beforeChange: [protectSourceEvidence], afterChange: [revokeForSourceEvidenceChange] },
+  fields: [
+    { name: 'source', type: 'select', required: true, options: ['x', 'creator_submission', 'fixture', 'other'] },
+    { name: 'externalPostID', type: 'text', required: true, index: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'canonicalPermalink', type: 'text', required: true, unique: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'relationType', type: 'select', required: true, defaultValue: 'root', options: ['root', 'thread', 'quote', 'reply', 'repost'] },
+    { name: 'authorHandle', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'authorExternalID', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'authorDisplayName', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'authorProfileURL', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'authorAvatarEvidenceURL', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'authorVerified', type: 'checkbox', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'permittedAvatarReference', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'originalLanguage', type: 'text', required: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'rawSourceText', type: 'textarea', required: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'postedAt', type: 'date', required: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'retrievedAt', type: 'date', required: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'threadRootID', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'conversationID', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'quotePostID', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'replyToPostID', type: 'text', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'referencedPostEvidence', type: 'json', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'promptCompleteness', type: 'select', defaultValue: 'unknown', options: ['complete', 'partial', 'missing', 'unknown'] },
+    { name: 'orderedMediaReferences', type: 'json', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'metricSnapshots', type: 'json', access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'availability', type: 'select', required: true, defaultValue: 'available', options: ['available', 'unavailable', 'restricted', 'withdrawn'] },
+    { name: 'rightsState', type: 'select', required: true, defaultValue: 'link_only', options: ['link_only', 'allowed', 'rights_hold', 'withdrawn', 'removed'] },
+    { name: 'lastRevalidatedAt', type: 'date' },
+    { name: 'responseHash', type: 'text', required: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'parserVersion', type: 'text', required: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    { name: 'sourceSchemaVersion', type: 'text', required: true, access: { read: rawEvidenceRead, update: protectedEvidenceWrite } },
+    {
+      name: 'publicAttribution',
+      type: 'group',
+      admin: { description: 'Curated public projection only; raw source text and identity evidence remain private.' },
+      fields: [
+        { name: 'displayAuthor', type: 'text' },
+        { name: 'permalink', type: 'text' },
+        { name: 'sourceDate', type: 'date' },
+        { name: 'sourceLanguage', type: 'text' },
+      ],
+    },
+    { name: 'publicAttributionApproved', type: 'checkbox', required: true, defaultValue: false, access: { read: rawEvidenceRead } },
+  ],
+}

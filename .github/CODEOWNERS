@@ -1,0 +1,19 @@
+# Replace these placeholder teams with real, private GitHub teams before enabling
+# required CODEOWNERS review on `main`. A missing team is intentionally a setup
+# blocker rather than permission to merge without stewardship.
+
+* @YouMind-OpenLab/ancher-maintainers
+
+# Deployment and supply-chain changes require the security team.
+/.github/ @YouMind-OpenLab/ancher-security
+/workers/ @YouMind-OpenLab/ancher-security
+/wrangler.jsonc @YouMind-OpenLab/ancher-security
+/scripts/open-source/ @YouMind-OpenLab/ancher-security
+
+# CMS holds editorial authority and must not be changed by data-only PRs.
+/apps/cms/ @YouMind-OpenLab/ancher-cms-maintainers
+
+# Only the data stewardship team approves public-catalogue projections.
+/data/public/ @YouMind-OpenLab/ancher-data-stewards
+/DATA-LICENSE.md @YouMind-OpenLab/ancher-data-stewards @YouMind-OpenLab/ancher-security
+/DATA-POLICY.md @YouMind-OpenLab/ancher-data-stewards @YouMind-OpenLab/ancher-security

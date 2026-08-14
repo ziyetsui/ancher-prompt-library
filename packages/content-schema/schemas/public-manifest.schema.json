@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ancher.us/schemas/public-manifest.schema.json",
+  "title": "Ancher public projection manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projectionSchemaVersion",
+    "exporterVersion",
+    "release",
+    "generatedAt",
+    "previousReleaseId",
+    "itemCount",
+    "indexCount",
+    "indexes",
+    "localeReadiness",
+    "managedPaths"
+  ],
+  "properties": {
+    "projectionSchemaVersion": { "const": "1.0.0" },
+    "exporterVersion": { "type": "string", "minLength": 1 },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "id", "commitShaPlaceholder"],
+      "properties": {
+        "state": { "enum": ["pending", "released"] },
+        "id": { "type": "string", "pattern": "^(pending|[a-f0-9]{40})$" },
+        "commitShaPlaceholder": { "const": "${GIT_COMMIT_SHA}" }
+      }
+    },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "previousReleaseId": { "type": ["string", "null"], "pattern": "^(pending|[a-f0-9]{40})$" },
+    "itemCount": { "type": "integer", "minimum": 0 },
+    "indexCount": { "type": "integer", "minimum": 0 },
+    "indexes": { "type": "array", "items": { "type": "object" } },
+    "localeReadiness": { "type": "object" },
+    "managedPaths": { "type": "array", "items": { "type": "string" } },
+    "retractedItemIds": { "type": "array", "items": { "type": "string" } }
+  }
+}

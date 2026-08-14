@@ -1,0 +1,61 @@
+name: Submit a prompt or prompt collection
+description: Suggest public source material for private editorial review. Submission does not publish content automatically.
+title: "[Prompt] "
+labels: ["intake", "prompt-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This form creates an intake record only. Do not include API keys, credentials, private media URLs, unpublished material, or personal contact information beyond what is already public in the cited source.
+  - type: input
+    id: source-url
+    attributes:
+      label: Original public source URL
+      description: A stable permalink to the post, thread, page, or creator publication.
+      placeholder: https://x.com/creator/status/...
+    validations:
+      required: true
+  - type: input
+    id: source-author
+    attributes:
+      label: Original author or organization
+      description: State the public attribution shown at the source.
+    validations:
+      required: true
+  - type: dropdown
+    id: source-language
+    attributes:
+      label: Source language
+      options: [English, Chinese, Japanese, Korean, Spanish, French, Portuguese, German, Other]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model or tool
+      description: Include version if the source states one. Unverified names remain candidates.
+  - type: dropdown
+    id: output-type
+    attributes:
+      label: Intended output
+      options: [Image, Video, Web page, 3D, Audio, Writing, Code, Agent workflow, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: prompt-or-summary
+    attributes:
+      label: Prompt text or a concise source summary
+      description: Quote only material you have permission to submit. A link is preferred for third-party text.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights and attribution
+      options:
+        - label: I have provided the original source and correct public attribution.
+          required: true
+        - label: I understand that this submission grants no automatic right to copy third-party text or media, and does not guarantee publication.
+          required: true
+        - label: I confirm I have not included a secret, private URL, or personal data that should not be public.
+          required: true

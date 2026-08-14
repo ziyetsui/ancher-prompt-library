@@ -1,0 +1,30 @@
+name: Suggest a correction
+description: Report an incorrect attribution, model, prompt, translation, metric, or public record.
+title: "[Correction] "
+labels: ["intake", "correction"]
+body:
+  - type: input
+    id: ancher-url
+    attributes:
+      label: Ancher page or public data URL
+    validations:
+      required: true
+  - type: input
+    id: source-url
+    attributes:
+      label: Supporting public source URL
+      description: Link to evidence for the correction where available.
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should change and why?
+      description: Do not include secrets, private evidence, or non-public contact information.
+    validations:
+      required: true
+  - type: checkboxes
+    id: acknowledgement
+    attributes:
+      label: Acknowledgement
+      options:
+        - label: I understand that corrections are reviewed privately and do not directly edit published data.
+          required: true

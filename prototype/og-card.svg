@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Ancher AI Prompt Library</title>
+  <desc id="desc">Source-attributed prompts for video, images, web and 3D.</desc>
+  <rect width="1200" height="630" fill="#090B0C"/>
+  <g fill="none" stroke="#F5F5F2" stroke-opacity=".09">
+    <path d="M0 88C174 28 302 152 487 91S807 28 1200 116"/>
+    <path d="M0 122C174 62 302 186 487 125S807 62 1200 150"/>
+    <path d="M0 156C174 96 302 220 487 159S807 96 1200 184"/>
+    <path d="M0 190C174 130 302 254 487 193S807 130 1200 218"/>
+    <path d="M0 224C174 164 302 288 487 227S807 164 1200 252" stroke="#B9E5F3" stroke-opacity=".34"/>
+    <path d="M0 258C174 198 302 322 487 261S807 198 1200 286"/>
+    <path d="M0 292C174 232 302 356 487 295S807 232 1200 320"/>
+    <path d="M0 326C174 266 302 390 487 329S807 266 1200 354"/>
+    <path d="M0 360C174 300 302 424 487 363S807 300 1200 388"/>
+  </g>
+  <text x="72" y="78" fill="#F5F5F2" font-family="ui-monospace, monospace" font-size="15" letter-spacing="4">ANCHER / OPEN PROMPT INTELLIGENCE</text>
+  <text x="68" y="322" fill="#F5F5F2" font-family="Georgia, serif" font-size="112" letter-spacing="-5">AI Prompt Library</text>
+  <text x="72" y="392" fill="#B9E5F3" font-family="Georgia, serif" font-size="55" font-style="italic">See the result. Trace the source. Use the method.</text>
+  <line x1="72" y1="510" x2="1128" y2="510" stroke="#F5F5F2" stroke-opacity=".25"/>
+  <text x="72" y="558" fill="#F5F5F2" fill-opacity=".7" font-family="Arial, sans-serif" font-size="22">VIDEO  ·  PRODUCT IMAGES  ·  LANDING PAGES  ·  3D  ·  CREATOR COMMERCE</text>
+</svg>

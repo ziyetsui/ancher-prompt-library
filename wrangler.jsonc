@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ancher-us-site",
+  "main": "workers/ancher-us-site.mjs",
+  "compatibility_date": "2026-08-14",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./prototype",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,154 @@
+/**
+ * Build a deterministic, self-contained Worker for an owner-authorized direct
+ * deployment when Wrangler OAuth is unavailable. The normal Git-connected
+ * production path remains Workers Static Assets via wrangler.jsonc.
+ */
+import { createHash } from 'node:crypto'
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { extname, join, relative, resolve, sep } from 'node:path'
+
+import { validatePublicProjectionDirectory } from './validate-public-projection.mjs'
+
+const root = resolve(import.meta.dirname, '../..')
+const assetRoot = resolve(root, 'prototype')
+const output = process.env.ANCHER_EMBEDDED_WORKER_OUT
+const projection = validatePublicProjectionDirectory(resolve(root, 'data/public'))
+const releasedProjection = projection.state === 'released'
+
+if (!output) {
+  throw new Error('ANCHER_EMBEDDED_WORKER_OUT is required')
+}
+
+const ignored = new Set(['/_headers', '/README.md'])
+const fileNames = await walk(assetRoot)
+const files = {}
+
+for (const absolutePath of fileNames) {
+  const route = `/${relative(assetRoot, absolutePath).split(sep).join('/')}`
+  if (ignored.has(route)) continue
+  const bytes = await readFile(absolutePath)
+  files[route] = {
+    body: bytes.toString('base64'),
+    etag: `\"${createHash('sha256').update(bytes).digest('hex')}\"`,
+    type: contentType(absolutePath),
+  }
+}
+
+const canonicalFiles = JSON.stringify(Object.fromEntries(
+  Object.entries(files).sort(([left], [right]) => left.localeCompare(right, 'en')),
+))
+const release = createHash('sha256').update(canonicalFiles).digest('hex').slice(0, 40)
+const source = `/* Generated from prototype/ by build-embedded-worker.mjs. */
+const FILES = ${JSON.stringify(files)};
+const RELEASE = ${JSON.stringify(release)};
+const CANONICAL_HOST = 'ancher.us';
+const SECURITY_HEADERS = ${JSON.stringify({
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  ...(!releasedProjection ? { 'X-Robots-Tag': 'noindex, follow' } : {}),
+})};
+
+addEventListener('fetch', (event) => event.respondWith(handle(event.request)));
+
+async function handle(request) {
+  const url = new URL(request.url);
+  if (url.hostname.toLowerCase() === 'www.' + CANONICAL_HOST) {
+    url.protocol = 'https:';
+    url.hostname = CANONICAL_HOST;
+    url.port = '';
+    return redirectResponse(url.toString(), 301);
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return respondText('Method Not Allowed', 405, { Allow: 'GET, HEAD' }, request.method);
+  }
+  const redirect = canonicalRedirect(url);
+  if (redirect) return redirectResponse(redirect, 308);
+  const assetPath = resolveAssetPath(url.pathname);
+  const missing = !assetPath;
+  const entry = missing ? FILES['/404.html'] : FILES[assetPath];
+  if (!entry) return respondText('Not Found', 404, {}, request.method);
+  const headers = new Headers(SECURITY_HEADERS);
+  headers.set('Content-Type', entry.type);
+  headers.set('ETag', entry.etag);
+  headers.set('X-Ancher-Release', RELEASE);
+  headers.set('Cache-Control', entry.type.startsWith('text/html') || assetPath?.endsWith('.js') || assetPath?.endsWith('.css')
+    ? 'public, max-age=0, must-revalidate'
+    : 'public, max-age=3600');
+  if (!missing && request.headers.get('If-None-Match') === entry.etag) {
+    return new Response(null, { status: 304, headers });
+  }
+  const body = request.method === 'HEAD' ? null : decode(entry.body);
+  return new Response(body, { status: missing ? 404 : 200, headers });
+}
+
+function canonicalRedirect(url) {
+  if (url.pathname !== '/' && url.pathname.endsWith('/')) {
+    url.pathname = url.pathname.replace(/\\/+$/, '');
+    return url.toString();
+  }
+  if (url.pathname === '/index.html') {
+    url.pathname = '/';
+    return url.toString();
+  }
+  if (url.pathname.endsWith('/index.html')) {
+    url.pathname = url.pathname.slice(0, -'/index.html'.length) || '/';
+    return url.toString();
+  }
+  return null;
+}
+
+function resolveAssetPath(pathname) {
+  if (pathname === '/') return '/index.html';
+  if (FILES[pathname]) return pathname;
+  const directoryIndex = pathname + '/index.html';
+  return FILES[directoryIndex] ? directoryIndex : null;
+}
+
+function respondText(text, status, extra, method) {
+  const headers = new Headers({ ...SECURITY_HEADERS, ...extra });
+  headers.set('Content-Type', 'text/plain; charset=utf-8');
+  headers.set('X-Ancher-Release', RELEASE);
+  return new Response(method === 'HEAD' ? null : text, { status, headers });
+}
+
+function redirectResponse(location, status) {
+  const headers = new Headers(SECURITY_HEADERS);
+  headers.set('Location', location);
+  headers.set('X-Ancher-Release', RELEASE);
+  return new Response(null, { status, headers });
+}
+
+function decode(value) {
+  return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
+}
+`
+
+await writeFile(resolve(output), source, 'utf8')
+console.log(JSON.stringify({ bytes: Buffer.byteLength(source), files: Object.keys(files).length, output: resolve(output), release }))
+
+async function walk(directory) {
+  const result = []
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const absolutePath = join(directory, entry.name)
+    if (entry.isDirectory()) result.push(...await walk(absolutePath))
+    else if (entry.isFile() && (await stat(absolutePath)).size <= 25 * 1024 * 1024) result.push(absolutePath)
+  }
+  return result.sort((left, right) => left.localeCompare(right, 'en'))
+}
+
+function contentType(path) {
+  return ({
+    '.css': 'text/css; charset=utf-8',
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.txt': 'text/plain; charset=utf-8',
+    '.xml': 'application/xml; charset=utf-8',
+  })[extname(path).toLowerCase()] ?? 'application/octet-stream'
+}

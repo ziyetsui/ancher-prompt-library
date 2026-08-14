@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "seo-pages.v1",
+  "release": "fixture-2026.08.14-r1",
+  "generatedFromCapturedAt": "2026-08-14T10:00:00Z",
+  "defaultLocale": "en",
+  "pages": [
+    {
+      "route": "/about",
+      "type": "governance",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/contribute",
+      "type": "governance",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/models/gpt-image-15",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 3,
+      "requiredItems": 5
+    },
+    {
+      "route": "/models/kling-3",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 1,
+      "requiredItems": 5
+    },
+    {
+      "route": "/models/seed3d-2",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 1,
+      "requiredItems": 5
+    },
+    {
+      "route": "/models/seedance-2",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 2,
+      "requiredItems": 5
+    },
+    {
+      "route": "/models/veo-31",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 1,
+      "requiredItems": 5
+    },
+    {
+      "route": "/outcomes/tiktok-shop-ugc",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 4,
+      "requiredItems": 8
+    },
+    {
+      "route": "/p/character-consistent-storyboard-grid-storyboard-consistency",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/ecommerce-listing-image-system-product-listing-system",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/fantasy-editorial-poster-system-fantasy-editorial-poster",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/image-to-3d-product-twin-seed3d-product-twin",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/kling-spec-ad-material-transition-kling-spec-ad",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/quiet-luxury-landing-page-prototype-landing-page-weekend",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/seedance-fifteen-shot-action-sequence-seedance-action-sequence",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/seedance-multi-reference-product-film-seedance-product-film",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/spatial-system-explainer-spatial-explainer",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/prompts/ai-video-prompts",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 4,
+      "requiredItems": 10
+    },
+    {
+      "route": "/prompts/landing-page-prompts",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 1,
+      "requiredItems": 5
+    },
+    {
+      "route": "/prompts/product-photography-prompts",
+      "type": "collection",
+      "indexEligible": false,
+      "reviewedItems": 3,
+      "requiredItems": 10
+    },
+    {
+      "route": "/source-policy",
+      "type": "governance",
+      "indexEligible": false,
+      "fixture": true
+    }
+  ]
+}

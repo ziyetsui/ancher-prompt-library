@@ -1,0 +1,25 @@
+{
+  "name": "ancher-pseo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.13.1",
+  "engines": {
+    "node": ">=20.9.0",
+    "pnpm": ">=10.13.1"
+  },
+  "scripts": {
+    "build": "pnpm run build:web && pnpm --filter @ancher/cms build",
+    "build:web": "node scripts/open-source/build-public-web.mjs",
+    "dev": "pnpm --filter @ancher/cms dev",
+    "lint": "pnpm --filter @ancher/cms lint",
+    "typecheck": "pnpm --filter @ancher/cms typecheck",
+    "test": "pnpm run test:open-source && pnpm --filter @ancher/cms test && pnpm --filter @ancher/content-schema test && pnpm --filter @ancher/content-exporter test",
+    "test:open-source": "node --test scripts/open-source/*.test.mjs",
+    "validate:open-source": "node scripts/open-source/validate-foundation.mjs && node scripts/open-source/validate-worker-config.mjs && node scripts/open-source/test-worker.mjs && node scripts/open-source/scan-secret-boundaries.mjs && node scripts/open-source/validate-public-projection.mjs",
+    "validate:web": "node scripts/open-source/build-public-web.mjs",
+    "build:worker:embedded": "node scripts/open-source/build-embedded-worker.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.123.0"
+  }
+}
