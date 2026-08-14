@@ -146,3 +146,18 @@ Safari 26.3.1 is installed. Both supported automation paths returned explicit co
 - SafariDriver: `Allow Remote Automation` is disabled.
 
 Before calling cross-browser M1 fully signed off, enable either Safari setting and repeat home, filter, dialog/copy/close, reduced-motion and 320px overflow checks. No credential or source-access blocker affects the prototype itself.
+
+## 2026-08-15 source-linked X Gallery addendum
+
+The later homepage-media request replaces all ten drawn-only Gallery surfaces with source-linked public X displays while retaining the drawing underneath as the deterministic refusal/error state. It does not change the production ingestion decision: the authorized Twitter241 capability preflight returned HTTP 429 for exhausted monthly quota, no API candidate list was fabricated, and no third-party image/video was copied into Git or Ancher storage.
+
+Evidence:
+
+- all ten selected public post URLs returned an eligible response through X's public oEmbed surface before fixture inclusion;
+- X's supported `widgets.createTweet` flow is loaded once, lazily hydrated with `dnt: true`, and paired with a visible `Open original` action;
+- a hand-built `/embed/Tweet.html?id=…` experiment rendered blank/Not found and was rejected before release;
+- desktop visual QA at 1440px showed real X image/video evidence in a three-column Gallery; the widget is scaled inside the bounded evidence frame so media remains visible rather than leaving a text-only crop;
+- mobile visual QA at 390px showed a one-column Gallery, real video/image preview, 0px horizontal overflow and the existing 44px navigation controls;
+- ten Gallery widget hosts plus a duplicate detail-dialog host were hydrated in one scripted traversal with zero runtime/network loading errors; source refusal and widget timeout return to the labelled local drawing;
+- CSP admits only X's official widget script/frame hosts plus the pre-existing exact origins; media-host allowlists remain restricted to `pbs.twimg.com` and `video.twimg.com` for an eventual rights-approved direct-media record;
+- the fixture release is `fixture-2026.08.15-x-embed-r1`, remains `noindex,follow`, and labels its counters as public-index snapshots rather than live or API-derived values.

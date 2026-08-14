@@ -10,7 +10,7 @@ This working directory contains:
 - a deterministic public projection schema/exporter;
 - GitHub governance, CI and Cloudflare Workers Static Assets configuration.
 
-It is initialized locally on `main` but has no approved writable public remote yet. The absence of a project `.env` means no live X API request is currently executed.
+The public repository is [ziyetsui/ancher-prompt-library](https://github.com/ziyetsui/ancher-prompt-library). Protected `main` requires the repository validation workflow, linear history and resolved review conversations; force-push and branch deletion are disabled. No official `X_BEARER_TOKEN` is configured. The user-authorized Twitter241 credential was used only for a redacted capability preflight, which returned the provider's monthly-quota HTTP 429 and triggered no collection run.
 
 The safe fixture frontend is live at [ancher.us](https://ancher.us) on Worker release `2ade100e38703b0d6d625b0108f6a6a6a6cfddad`. Because the reviewed public projection is still empty, the fixture and generated preview pages deliberately remain `noindex,follow`.
 
@@ -88,4 +88,4 @@ The PostgreSQL integration suite is separately gated and must not be reported as
 
 ## External release gates
 
-The remaining public actions require the approved GitHub owner/organization, protected-branch access, Cloudflare GitHub App access to the existing Worker, a private Node host and managed PostgreSQL, and the actual X API entitlement/credential. Rights/takedown ownership and a real Ancher generator contract remain production gates; they are not replaced by fixture behavior.
+The remaining public actions require Cloudflare GitHub App access to connect this repository to the existing Worker, a private Node host and managed PostgreSQL, and the actual X API entitlement/credential. Rights/takedown ownership and a real Ancher generator contract remain production gates; they are not replaced by fixture behavior.

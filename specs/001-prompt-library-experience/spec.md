@@ -276,6 +276,8 @@ Discover parameters are interaction state, not programmatic landing pages. Inter
 - Tablet uses two columns; mobile uses one column.
 - Media respects original aspect ratio inside bounded frames and never uses layout-shifting unknown dimensions.
 - Video cards show a poster, duration and explicit play control; they do not autoplay with sound.
+- A `link_only` public X source may use X's official, privacy-aware embed instead of copying media. It must hydrate lazily with `dnt` enabled, keep a visible original-post action, preserve a local drawn fallback, and never be labelled as an API-ingested or rights-cleared derivative.
+- Hand-built X iframe URLs are prohibited: the supported widget/oEmbed path must establish the final embed URL, and a refused/deleted/protected source returns to the drawn/source-link fallback.
 - Pagination or `Load more` preserves focus and URL state. Infinite scroll alone is not acceptable.
 - Filters can combine facets but never duplicate a PromptItem in one result set.
 
@@ -509,7 +511,7 @@ Detailed quantitative gates and test methods live in [Spec 003](../003-acceptanc
 - The working product name is `Ancher Prompt Library`; naming may change without changing the information architecture.
 - English is the canonical editorial language.
 - The initial prototype uses curated, non-sensitive fixtures rather than live X crawling.
-- Source media in the prototype is drawn or clearly marked as a prototype rendering unless redistribution rights are known.
+- Source media in the prototype is drawn or displayed through an official public-source embed unless redistribution rights are known. Embedding remains `link_only`, does not grant redistribution rights and does not enter the public API-ingestion projection.
 - The first implementation milestone demonstrates one home experience and one canonical detail flow, not every production route. Subsequent SEO milestones promote only reviewed, evidence-backed collection pages from the governed URL registry.
 
 ### Dependencies

@@ -10,6 +10,8 @@
   const outcomeById = new Map(data.outcomes.map((outcome) => [outcome.id, outcome]));
   const playById = new Map(data.plays.map((play) => [play.id, play]));
   const promptById = new Map(data.prompts.map((prompt) => [prompt.id, prompt]));
+  const mediaByPromptId = new Map();
+  const sourceEmbedByPromptId = new Map();
   const mediumValues = [...new Set(data.prompts.map((prompt) => prompt.medium))].sort();
   const categoryValues = [...new Set(data.prompts.flatMap((prompt) => prompt.categories))].sort();
   const taskValues = [...new Set(data.prompts.flatMap((prompt) => prompt.tasks))].sort();
@@ -23,8 +25,10 @@
   let railOverflow = 0;
   let scrollDirty = true;
   let contourTick = 0;
+  let renderedPromptGridKey = "";
   let visible = !document.hidden;
   let toastTimer = 0;
+  let xWidgetsPromise = null;
 
   const elements = {
     form: $("#filter-form"),
@@ -53,7 +57,7 @@
     closingCanvas: $("#closing-canvas")
   };
 
-  const required = ["id", "slug", "title", "model", "medium", "tasks", "evergreen", "outcomes", "categories", "capturedAt", "source", "provenance", "art"];
+  const required = ["id", "slug", "title", "model", "medium", "tasks", "evergreen", "outcomes", "categories", "capturedAt", "source", "provenance", "art", "metricsSnapshot"];
   data.prompts.forEach((item) => {
     required.forEach((key) => {
       if (item[key] === undefined || item[key] === null || item[key] === "") throw new Error(`Fixture ${item.id || "unknown"} is missing ${key}.`);
@@ -64,9 +68,21 @@
     Object.values(item.metrics).forEach((value) => {
       if (value === 0) throw new Error(`Fixture ${item.id} uses a synthetic zero metric; use null for unavailable.`);
     });
+    const metricsSnapshot = item.metricsSnapshot;
+    if (
+      !metricsSnapshot ||
+      metricsSnapshot.provider !== "public_search_index" ||
+      metricsSnapshot.method !== "exact_permalink_search" ||
+      metricsSnapshot.capturedAt !== item.capturedAt ||
+      metricsSnapshot.apiVerified !== false
+    ) {
+      throw new Error(`Fixture ${item.id} must identify its point-in-time public-search metric snapshot and mark it as not API verified.`);
+    }
     if (item.provenance === "reconstructed" && (!item.reversePrompt || !item.confidence || !item.basis)) {
       throw new Error(`Reconstructed fixture ${item.id} lacks prompt evidence.`);
     }
+    mediaByPromptId.set(item.id, normalizePromptMedia(item));
+    sourceEmbedByPromptId.set(item.id, normalizeSourceEmbed(item));
   });
 
   function escapeHtml(value = "") {
@@ -76,6 +92,84 @@
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#039;");
+  }
+
+  /**
+   * Media is intentionally optional so the prototype continues to represent
+   * source-linked items that have no reusable public asset. Remote display URLs
+   * are limited to the hosts allowed by `_headers`; additional providers should
+   * be proxied through this origin before being added to fixture data.
+   */
+  function normalizePromptMedia(item) {
+    if (item.media === undefined) return [];
+    if (!Array.isArray(item.media) || item.media.length > 6) {
+      throw new Error(`Fixture ${item.id} media must be an array of at most six public assets.`);
+    }
+    return item.media.map((asset, index) => {
+      if (!asset || typeof asset !== "object") throw new Error(`Fixture ${item.id} media ${index + 1} is invalid.`);
+      const type = asset.type;
+      const alt = typeof asset.alt === "string" ? asset.alt.trim() : "";
+      const width = asset.width;
+      const height = asset.height;
+      if (!['image', 'video'].includes(type) || !alt || !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
+        throw new Error(`Fixture ${item.id} media ${index + 1} needs type, non-empty alt text, and positive pixel dimensions.`);
+      }
+      return {
+        alt,
+        height,
+        sourcePermalink: publicExternalURL(asset.sourcePermalink, `Fixture ${item.id} media ${index + 1} source permalink`),
+        type,
+        url: publicMediaURL(asset.url, type, `Fixture ${item.id} media ${index + 1} URL`),
+        width,
+      };
+    });
+  }
+
+  function publicExternalURL(value, label) {
+    if (typeof value !== "string") throw new Error(`${label} must be an HTTPS URL.`);
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:") throw new Error("unsafe protocol");
+      return url.href;
+    } catch {
+      throw new Error(`${label} must be an HTTPS URL.`);
+    }
+  }
+
+  function publicMediaURL(value, type, label) {
+    if (typeof value !== "string") throw new Error(`${label} must be an approved public media URL.`);
+    try {
+      const url = new URL(value, window.location.href);
+      const sameOrigin = url.origin === window.location.origin;
+      const approvedRemoteHost = url.protocol === "https:" && (
+        (type === "image" && url.hostname === "pbs.twimg.com") ||
+        (type === "video" && url.hostname === "video.twimg.com")
+      );
+      if (!sameOrigin && !approvedRemoteHost) throw new Error("unapproved host");
+      return url.href;
+    } catch {
+      throw new Error(`${label} must use this origin or the approved ${type === "image" ? "pbs.twimg.com image" : "video.twimg.com preview"} host.`);
+    }
+  }
+
+  /** A source embed is attribution, not evidence or a substitute for verified media. */
+  function normalizeSourceEmbed(item) {
+    if (item.sourceEmbed === undefined) return null;
+    const embed = item.sourceEmbed;
+    if (!embed || typeof embed !== "object" || embed.provider !== "x") {
+      throw new Error(`Fixture ${item.id} sourceEmbed must declare the x provider.`);
+    }
+    const postId = typeof embed.postId === "string" || typeof embed.postId === "number" ? String(embed.postId) : "";
+    const title = typeof embed.title === "string" ? embed.title.trim() : "";
+    if (!/^\d{5,25}$/.test(postId) || !title) {
+      throw new Error(`Fixture ${item.id} sourceEmbed needs a numeric X postId and accessible title.`);
+    }
+    const permalink = publicExternalURL(embed.permalink, `Fixture ${item.id} sourceEmbed permalink`);
+    const host = new URL(permalink).hostname;
+    if (!['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(host)) {
+      throw new Error(`Fixture ${item.id} sourceEmbed permalink must point to an X post.`);
+    }
+    return { permalink, postId, title };
   }
 
   function compact(value) {
@@ -209,6 +303,149 @@
       </svg>`;
   }
 
+  function mediaFallback(item, detailed) {
+    return `<div class="media-drawn-fallback" aria-hidden="true">${previewSvg(item, detailed)}</div>`;
+  }
+
+  function mediaFrame(item, asset, index, detailed) {
+    const label = `${asset.type === "video" ? "Video" : "Image"} ${index + 1} of ${promptMedia(item).length}: ${asset.alt}`;
+    const content = asset.type === "image"
+      ? `<img class="real-media" src="${escapeHtml(asset.url)}" alt="${escapeHtml(asset.alt)}" width="${asset.width}" height="${asset.height}" loading="lazy" decoding="async">`
+      : `<video class="real-media" controls playsinline preload="metadata" aria-label="${escapeHtml(label)}" width="${asset.width}" height="${asset.height}"><source src="${escapeHtml(asset.url)}"></video>`;
+    return `
+      <figure class="real-media-frame" data-media-type="${asset.type}">
+        ${mediaFallback(item, detailed)}
+        ${content}
+        <a class="media-source-link" href="${escapeHtml(asset.sourcePermalink)}" target="_blank" rel="noreferrer noopener" aria-label="Open source for ${escapeHtml(label)} in a new tab">Source <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+      </figure>`;
+  }
+
+  function promptMedia(item) {
+    return mediaByPromptId.get(item.id) || [];
+  }
+
+  function sourceEmbed(item) {
+    return sourceEmbedByPromptId.get(item.id) || null;
+  }
+
+  function sourceEmbedPreview(item, detailed) {
+    const embed = sourceEmbed(item);
+    if (!embed) return "";
+    return `
+      <figure class="real-media-frame source-embed-frame" data-media-type="source-embed">
+        ${mediaFallback(item, detailed)}
+        <div class="source-embed-host" data-x-post-id="${escapeHtml(embed.postId)}" data-x-title="${escapeHtml(embed.title)}" aria-label="Loading ${escapeHtml(embed.title)}"></div>
+        <a class="media-source-link" href="${escapeHtml(embed.permalink)}" target="_blank" rel="noreferrer noopener" aria-label="Open original X post for ${escapeHtml(embed.title)} in a new tab">Open original <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+      </figure>`;
+  }
+
+  function promptPreview(item, detailed = false) {
+    const media = promptMedia(item);
+    if (!media.length) {
+      const embed = sourceEmbedPreview(item, detailed);
+      if (embed) return `<div class="real-media-gallery media-layout-one" data-media-count="1" aria-label="Embedded source post">${embed}</div>`;
+      return `${previewSvg(item, detailed)}<p class="preview-label"><span>${escapeHtml(detailed ? item.art.label : item.medium)}</span><span>Drawn fixture</span></p>`;
+    }
+    const layout = media.length === 1 ? "one" : media.length === 2 ? "two" : "multi";
+    const intrinsicAspect = media.length === 1 ? ` style="--media-aspect:${media[0].width} / ${media[0].height}"` : "";
+    return `<div class="real-media-gallery media-layout-${layout}"${intrinsicAspect} data-media-count="${media.length}" aria-label="Public source media">${media.map((asset, index) => mediaFrame(item, asset, index, detailed)).join("")}</div>`;
+  }
+
+  function activateMediaFallback(target) {
+    const frame = target.closest?.(".real-media-frame");
+    if (!frame || frame.classList.contains("is-fallback")) return;
+    frame.classList.add("is-fallback");
+    $(".media-drawn-fallback", frame)?.removeAttribute("aria-hidden");
+    const media = $(".real-media, .source-embed-host", frame);
+    media?.setAttribute("aria-hidden", "true");
+  }
+
+  function ensureXWidgets() {
+    if (window.twttr?.widgets?.createTweet) return Promise.resolve(window.twttr.widgets);
+    if (xWidgetsPromise) return xWidgetsPromise;
+    xWidgetsPromise = new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => reject(new Error("X widgets timed out.")), 12000);
+      const ready = () => {
+        window.clearTimeout(timeout);
+        if (window.twttr?.widgets?.createTweet) resolve(window.twttr.widgets);
+        else reject(new Error("X widgets loaded without the createTweet API."));
+      };
+      const failed = () => {
+        window.clearTimeout(timeout);
+        reject(new Error("X widgets failed to load."));
+      };
+      const existing = document.querySelector("script[data-x-widgets]");
+      if (existing) {
+        existing.addEventListener("load", ready, { once: true });
+        existing.addEventListener("error", failed, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://platform.twitter.com/widgets.js";
+      script.async = true;
+      script.dataset.xWidgets = "true";
+      script.addEventListener("load", ready, { once: true });
+      script.addEventListener("error", failed, { once: true });
+      document.head.append(script);
+    });
+    return xWidgetsPromise;
+  }
+
+  async function hydrateSourceEmbed(host) {
+    if (!(host instanceof HTMLElement) || host.dataset.xHydration) return;
+    host.dataset.xHydration = "loading";
+    const frame = host.closest(".source-embed-frame");
+    try {
+      const widgets = await ensureXWidgets();
+      if (!host.isConnected || frame?.classList.contains("is-fallback")) return;
+      const widget = await widgets.createTweet(host.dataset.xPostId, host, {
+        align: "center",
+        cards: "visible",
+        conversation: "none",
+        dnt: true,
+        theme: "light"
+      });
+      if (!widget) throw new Error("X declined to render this public post.");
+      widget.title = host.dataset.xTitle || "Embedded X post";
+      widget.loading = "lazy";
+      widget.referrerPolicy = "no-referrer";
+      host.removeAttribute("aria-label");
+      host.dataset.xHydration = "ready";
+      frame?.classList.add("is-loaded");
+    } catch {
+      host.dataset.xHydration = "failed";
+      activateMediaFallback(host);
+    }
+  }
+
+  const sourceEmbedObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      hydrateSourceEmbed(entry.target);
+    });
+  }, { rootMargin: "480px 0px", threshold: 0.01 }) : null;
+
+  function hydrateSourceEmbeds(root) {
+    $$(".source-embed-host:not([data-x-observed])", root).forEach((host) => {
+      host.dataset.xObserved = "true";
+      if (sourceEmbedObserver) sourceEmbedObserver.observe(host);
+      else hydrateSourceEmbed(host);
+    });
+  }
+
+  function releaseSourceEmbeds(root) {
+    if (!sourceEmbedObserver) return;
+    $$(".source-embed-host", root).forEach((host) => sourceEmbedObserver.unobserve(host));
+  }
+
+  function syncMediaFallbacks(root) {
+    $$("img.real-media", root).forEach((image) => {
+      if (image.complete && image.naturalWidth === 0) activateMediaFallback(image);
+    });
+    hydrateSourceEmbeds(root);
+  }
+
   function populateControls() {
     data.outcomes.forEach((outcome) => elements.outcome.insertAdjacentHTML("beforeend", `<option value="${outcome.id}">${escapeHtml(outcome.label)}</option>`));
     data.models.forEach((model) => elements.model.insertAdjacentHTML("beforeend", `<option value="${model.id}">${escapeHtml(model.name)}</option>`));
@@ -244,8 +481,7 @@
     return `
       <article class="prompt-card" data-rev style="--d:${(index % 3) * 70}ms" data-prompt-card="${item.id}">
         <div class="prompt-preview">
-          ${previewSvg(item)}
-          <p class="preview-label"><span>${escapeHtml(item.medium)}</span><span>${escapeHtml(item.source.network)}</span></p>
+          ${promptPreview(item)}
         </div>
         <div class="prompt-card-header">
           <h3>${escapeHtml(item.title)}</h3>
@@ -313,12 +549,18 @@
 
   function renderPromptGrid() {
     const items = filteredPrompts();
-    elements.grid.innerHTML = items.map(promptCard).join("");
+    const nextGridKey = items.map((item) => item.id).join("|");
+    if (nextGridKey !== renderedPromptGridKey) {
+      releaseSourceEmbeds(elements.grid);
+      elements.grid.innerHTML = items.map(promptCard).join("");
+      renderedPromptGridKey = nextGridKey;
+      observeReveals(elements.grid);
+      syncMediaFallbacks(elements.grid);
+    }
     elements.grid.hidden = items.length === 0;
     elements.empty.hidden = items.length !== 0;
     elements.count.textContent = `${String(items.length).padStart(2, "0")} of ${String(data.prompts.length).padStart(2, "0")} fixtures · ${data.meta.release}`;
     renderActiveFilters();
-    observeReveals(elements.grid);
   }
 
   function renderOutcomes() {
@@ -470,7 +712,7 @@
     elements.dialogContent.innerHTML = `
       <div class="detail-layout">
         <aside class="detail-evidence" aria-label="Source evidence">
-          <div class="detail-preview">${previewSvg(item, true)}<p class="preview-label"><span>${escapeHtml(item.art.label)}</span><span>Drawn fixture</span></p></div>
+          <div class="detail-preview">${promptPreview(item, true)}</div>
           <div class="detail-source">
             <div class="detail-source-row"><span>Creator</span><span>${escapeHtml(item.source.creator)} · ${escapeHtml(item.source.handle)}</span></div>
             <div class="detail-source-row"><span>Source</span><a href="${escapeHtml(item.source.url)}" target="_blank" rel="noreferrer">View original on ${escapeHtml(item.source.network)} <span class="sr-only">(opens in a new tab)</span></a></div>
@@ -487,8 +729,8 @@
           </div>
           <h2 class="dialog-title" id="dialog-title">${escapeHtml(item.title)}</h2>
           <p class="detail-summary">${escapeHtml(item.summary)}</p>
-          <dl class="metrics" aria-label="Captured social metrics">${metricsHtml(item)}</dl>
-          <p class="card-meta">METRICS CAPTURED ${dateLabel(item.capturedAt, true)} · UNAVAILABLE VALUES ARE SHOWN AS —</p>
+          <dl class="metrics" aria-label="Public index metric snapshot">${metricsHtml(item)}</dl>
+          <p class="card-meta">PUBLIC SEARCH INDEX · EXACT PERMALINK QUERY · CAPTURED ${dateLabel(item.capturedAt, true)} · NOT X API VERIFIED · UNAVAILABLE VALUES ARE —</p>
 
           <section class="provenance-block" aria-labelledby="source-prompt-title">
             <div class="provenance-head">
@@ -548,6 +790,7 @@
       </div>`;
 
     if (!elements.dialog.open) elements.dialog.showModal();
+    syncMediaFallbacks(elements.dialogContent);
     document.body.classList.add("dialog-open");
     elements.dialogClose.focus();
   }
@@ -795,7 +1038,7 @@
     elements.form.addEventListener("submit", (event) => event.preventDefault());
     elements.search.addEventListener("input", () => {
       window.clearTimeout(searchTimer);
-      searchTimer = window.setTimeout(() => setFilters({ q: elements.search.value, play: "" }, { scroll: false }), 32);
+      searchTimer = window.setTimeout(() => setFilters({ q: elements.search.value, play: "" }, { scroll: false }), 240);
     });
     [[elements.outcome, "outcome"], [elements.model, "model"], [elements.medium, "medium"], [elements.category, "category"], [elements.task, "task"], [elements.language, "language"], [elements.time, "time"], [elements.sort, "sort"]].forEach(([control, key]) => {
       control.addEventListener("change", () => setFilters({ [key]: control.value, play: "" }, { scroll: false }));
@@ -811,6 +1054,11 @@
       event.preventDefault();
       closePrompt();
     });
+    document.addEventListener("error", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.matches("img.real-media, video.real-media")) activateMediaFallback(target);
+    }, true);
     document.addEventListener("click", (event) => {
       const promptButton = event.target.closest("[data-open-prompt]");
       if (promptButton) {

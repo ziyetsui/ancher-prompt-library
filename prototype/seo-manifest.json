@@ -1,7 +1,7 @@
 {
   "schemaVersion": "seo-pages.v1",
-  "release": "fixture-2026.08.14-r1",
-  "generatedFromCapturedAt": "2026-08-14T10:00:00Z",
+  "release": "fixture-2026.08.15-x-embed-r1",
+  "generatedFromCapturedAt": "2026-08-14T17:55:00Z",
   "defaultLocale": "en",
   "pages": [
     {
@@ -20,7 +20,7 @@
       "route": "/models/gpt-image-15",
       "type": "collection",
       "indexEligible": false,
-      "reviewedItems": 3,
+      "reviewedItems": 0,
       "requiredItems": 5
     },
     {
@@ -34,7 +34,7 @@
       "route": "/models/seed3d-2",
       "type": "collection",
       "indexEligible": false,
-      "reviewedItems": 1,
+      "reviewedItems": 0,
       "requiredItems": 5
     },
     {
@@ -48,36 +48,42 @@
       "route": "/models/veo-31",
       "type": "collection",
       "indexEligible": false,
-      "reviewedItems": 1,
+      "reviewedItems": 0,
       "requiredItems": 5
     },
     {
       "route": "/outcomes/tiktok-shop-ugc",
       "type": "collection",
       "indexEligible": false,
-      "reviewedItems": 4,
+      "reviewedItems": 5,
       "requiredItems": 8
     },
     {
-      "route": "/p/character-consistent-storyboard-grid-storyboard-consistency",
+      "route": "/p/air-jordan-product-infographic-product-listing-system",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
     },
     {
-      "route": "/p/ecommerce-listing-image-system-product-listing-system",
+      "route": "/p/canon-ixus-2000s-flash-portrait-fantasy-editorial-poster",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
     },
     {
-      "route": "/p/fantasy-editorial-poster-system-fantasy-editorial-poster",
+      "route": "/p/collaborative-ai-video-creation-board-claimed-seedance-alias",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
     },
     {
-      "route": "/p/image-to-3d-product-twin-seed3d-product-twin",
+      "route": "/p/component-first-ai-design-system-landing-page-weekend",
+      "type": "prompt-detail",
+      "indexEligible": false,
+      "fixture": true
+    },
+    {
+      "route": "/p/giant-moon-cinematic-portrait-storyboard-consistency",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
@@ -89,25 +95,25 @@
       "fixture": true
     },
     {
-      "route": "/p/quiet-luxury-landing-page-prototype-landing-page-weekend",
+      "route": "/p/open-ended-text-to-3d-simulation-world-seed3d-product-twin",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
     },
     {
-      "route": "/p/seedance-fifteen-shot-action-sequence-seedance-action-sequence",
+      "route": "/p/pseudonymous-ai-video-arena-comparison-spatial-explainer",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
     },
     {
-      "route": "/p/seedance-multi-reference-product-film-seedance-product-film",
+      "route": "/p/seedance-train-top-action-sequence-seedance-action-sequence",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
     },
     {
-      "route": "/p/spatial-system-explainer-spatial-explainer",
+      "route": "/p/seven-seedance-cinematic-prompt-recipes-seedance-product-film",
       "type": "prompt-detail",
       "indexEligible": false,
       "fixture": true
@@ -116,7 +122,7 @@
       "route": "/prompts/ai-video-prompts",
       "type": "collection",
       "indexEligible": false,
-      "reviewedItems": 4,
+      "reviewedItems": 5,
       "requiredItems": 10
     },
     {
@@ -130,7 +136,7 @@
       "route": "/prompts/product-photography-prompts",
       "type": "collection",
       "indexEligible": false,
-      "reviewedItems": 3,
+      "reviewedItems": 1,
       "requiredItems": 10
     },
     {

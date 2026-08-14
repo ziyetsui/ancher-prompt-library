@@ -23,6 +23,7 @@ Build a dependency-light static prototype in `prototype/` using semantic HTML, C
 | M1-T06 | Harden responsive/accessibility/performance | Mobile nav, focus, live regions, reduced motion, bounded canvas DPR/work | Spec 001 §§14–16; Spec 003 §§8–11 | Accessibility scan, overflow and asset checks | completed; Safari automation requires a local setting |
 | M1-T07 | Independent review and remediation | Review notes, accepted fixes, documented deviations | Entire three-spec set | Independent Terra review followed by re-test | completed |
 | M1-T08 | Produce acceptance evidence and handoff | `specs/delivery/m1-acceptance-report.md`, updated memory/decision logs | Spec 003 §26 | Every required M1 ID recorded as pass/fail/blocked | completed |
+| M1-T09 | Replace Gallery placeholders with source-linked X cases | 10 lazily hydrated official X embeds, original links, widget refusal/error fallback, exact CSP | Spec 001 §§10.2, 11.1, 15–16; Spec 002 §§6.3.3, 17 | oEmbed eligibility preflight, desktop/mobile visual QA, all-host hydration audit, CSP and failure-state tests | completed; Twitter241 API refresh blocked by monthly quota |
 
 ## Prototype file contract
 
@@ -46,7 +47,7 @@ prototype/
 - Dialog close restores focus to the opening control and leaves gallery state intact.
 - Low-confidence/unreviewed reconstructions cannot be copied or sent to the hand-off demo.
 - External source links use safe opener behavior and visible destination language.
-- Third-party results are represented with labelled, drawn source-linked previews in M1.
+- Third-party results use labelled, drawn source-linked previews by default. A reviewed public X fixture may use X's official `widgets.createTweet` display with `dnt`, a visible original link and the drawn preview as its refusal/error fallback; it is not an API-ingested or rights-cleared derivative.
 
 ## Test matrix
 
@@ -132,9 +133,9 @@ M2a-CMS is complete only when Spec 003 §14A passes against a real PostgreSQL da
 | M2A-OS-T01 | Add open-source governance | licenses, data policy, contribution/security/code-of-conduct docs, Issue forms, PR template, CODEOWNERS | foundation validator | completed locally |
 | M2A-OS-T02 | Add safe public CI | full-SHA Action pinning, read-only fork PR checks, secret/public-boundary scans | workflow static audit | completed locally |
 | M2A-OS-T03 | Bind deploy configuration to existing Worker | `wrangler.jsonc`, `ancher-us-site` Static Assets entry, www redirect, release header, 404 handling | config and Worker behavior tests | completed locally |
-| M2A-OS-T04 | Create approved public remote | initialize repository under approved owner and push reviewed history | remote URL + secret/history scan | blocked on owner destination |
-| M2A-OS-T05 | Enforce protected release | protected `main`, required checks, CODEOWNERS, owned preview, Workers Builds Git integration | GitHub/Cloudflare policy evidence | blocked on external access |
-| M2A-OS-T06 | Production deploy/rollback proof | merged SHA on `ancher.us`, www 301, preview version, prior-SHA rollback | Spec 003 M2-GIT-005/006/011/012 | direct Worker release verified; protected-Git SHA proof pending remote |
+| M2A-OS-T04 | Create approved public remote | initialize repository under approved owner and push reviewed history | remote URL + secret/history scan | completed — `ziyetsui/ancher-prompt-library` |
+| M2A-OS-T05 | Enforce protected release | protected `main`, required checks, CODEOWNERS, owned preview, Workers Builds Git integration | GitHub/Cloudflare policy evidence | GitHub protection/CI completed; Workers Builds Git App pending |
+| M2A-OS-T06 | Production deploy/rollback proof | merged SHA on `ancher.us`, www 301, preview version, prior-SHA rollback | Spec 003 M2-GIT-005/006/011/012 | direct Worker release verified; protected-Git SHA deployment proof pending Git App |
 
 The local foundation is implementation-complete but does not count as a public repository or deployment. Remote creation and binding are externally visible release actions and require the approved owner/organization plus Cloudflare GitHub App access.
 
@@ -148,7 +149,7 @@ The local foundation is implementation-complete but does not count as a public r
 | M2A-EXP-T02 | Implement deterministic exporter | canonical JSON, stable ordering/hashes/indexes, manifest-last | byte-identical replay tests | completed |
 | M2A-EXP-T03 | Implement takedown/release resolution | controlled managed-path cleanup, release-SHA resolver | targeted takedown tests | completed |
 | M2A-EXP-T04 | Connect Payload approved read model | private CMS adapter maps only public-eligible reviewed records | PostgreSQL export integration test | completed locally |
-| M2A-EXP-T05 | Create data-only bot PR | protected integration writes bot branch/PR, never `main` | end-to-end fixture PR rehearsal | pending remote |
+| M2A-EXP-T05 | Create data-only bot PR | protected integration writes bot branch/PR, never `main` | end-to-end fixture PR rehearsal | remote ready; private exporter credential/bot rehearsal pending |
 | M2A-EXP-T06 | Publish first reviewed projection | 100 reviewed items, release manifest and frontend consumption | Spec 003 §16 | pending content/review |
 
 ---
