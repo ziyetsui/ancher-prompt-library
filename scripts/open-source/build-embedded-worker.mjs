@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { extname, join, relative, resolve, sep } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 import { validatePublicProjectionDirectory } from './validate-public-projection.mjs'
 
@@ -40,16 +41,19 @@ for (const absolutePath of fileNames) {
 const canonicalFiles = JSON.stringify(Object.fromEntries(
   Object.entries(files).sort(([left], [right]) => left.localeCompare(right, 'en')),
 ))
+const compressedFiles = gzipSync(Buffer.from(canonicalFiles), { level: 9 }).toString('base64')
 const release = createHash('sha256').update(canonicalFiles).digest('hex').slice(0, 40)
 const source = `/* Generated from prototype/ by build-embedded-worker.mjs. */
-const FILES = ${JSON.stringify(files)};
+const COMPRESSED_FILES = ${JSON.stringify(compressedFiles)};
 const RELEASE = ${JSON.stringify(release)};
 const CANONICAL_HOST = 'ancher.us';
 const SECURITY_HEADERS = ${JSON.stringify(securityHeaders)};
+let filesPromise;
 
 addEventListener('fetch', (event) => event.respondWith(handle(event.request)));
 
 async function handle(request) {
+  const files = await getFiles();
   const url = new URL(request.url);
   if (url.hostname.toLowerCase() === 'www.' + CANONICAL_HOST) {
     url.protocol = 'https:';
@@ -62,9 +66,9 @@ async function handle(request) {
   }
   const redirect = canonicalRedirect(url);
   if (redirect) return redirectResponse(redirect, 308);
-  const assetPath = resolveAssetPath(url.pathname);
+  const assetPath = resolveAssetPath(url.pathname, files);
   const missing = !assetPath;
-  const entry = missing ? FILES['/404.html'] : FILES[assetPath];
+  const entry = missing ? files['/404.html'] : files[assetPath];
   if (!entry) return respondText('Not Found', 404, {}, request.method);
   const headers = new Headers(SECURITY_HEADERS);
   headers.set('Content-Type', entry.type);
@@ -96,11 +100,20 @@ function canonicalRedirect(url) {
   return null;
 }
 
-function resolveAssetPath(pathname) {
+function resolveAssetPath(pathname, files) {
   if (pathname === '/') return '/index.html';
-  if (FILES[pathname]) return pathname;
+  if (files[pathname]) return pathname;
   const directoryIndex = pathname + '/index.html';
-  return FILES[directoryIndex] ? directoryIndex : null;
+  return files[directoryIndex] ? directoryIndex : null;
+}
+
+function getFiles() {
+  if (!filesPromise) {
+    const bytes = decode(COMPRESSED_FILES);
+    const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    filesPromise = new Response(decompressed).json();
+  }
+  return filesPromise;
 }
 
 function respondText(text, status, extra, method) {
