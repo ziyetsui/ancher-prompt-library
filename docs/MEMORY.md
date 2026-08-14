@@ -5,7 +5,7 @@ Shared working memory for this repository. Update this file whenever project-lev
 ## Current Snapshot (2026-08-15)
 
 - Product stage: M2 local foundation approved; production content and external-service release gates remain open.
-- Latest public Worker release: `2ade100e38703b0d6d625b0108f6a6a6a6cfddad` on `ancher.us`.
+- Latest public Worker release: `3455e1bf6f34ff85360f722eb0fd3d221a355b75` on `ancher.us` (Cloudflare deployment `b2e2d598-90e2-418b-9202-c6c735d7b4dc`).
 - Public content state: empty reviewed projection; fixture and SEO previews intentionally remain `noindex,follow`.
 - Public repository: `https://github.com/ziyetsui/ancher-prompt-library`; protected `main` and required CI are active.
 - Active focus: deploy the source-linked X fixture update, Cloudflare Workers Builds Git binding, managed CMS/PostgreSQL, official X API capability probe and first reviewed data release.
