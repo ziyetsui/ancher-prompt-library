@@ -14,6 +14,9 @@ const assetRoot = resolve(root, 'prototype')
 const output = process.env.ANCHER_EMBEDDED_WORKER_OUT
 const projection = validatePublicProjectionDirectory(resolve(root, 'data/public'))
 const releasedProjection = projection.state === 'released'
+const securityHeaders = parseGlobalHeaders(await readFile(resolve(assetRoot, '_headers'), 'utf8'))
+
+if (releasedProjection) delete securityHeaders['X-Robots-Tag']
 
 if (!output) {
   throw new Error('ANCHER_EMBEDDED_WORKER_OUT is required')
@@ -42,16 +45,7 @@ const source = `/* Generated from prototype/ by build-embedded-worker.mjs. */
 const FILES = ${JSON.stringify(files)};
 const RELEASE = ${JSON.stringify(release)};
 const CANONICAL_HOST = 'ancher.us';
-const SECURITY_HEADERS = ${JSON.stringify({
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
-  'Cross-Origin-Opener-Policy': 'same-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  ...(!releasedProjection ? { 'X-Robots-Tag': 'noindex, follow' } : {}),
-})};
+const SECURITY_HEADERS = ${JSON.stringify(securityHeaders)};
 
 addEventListener('fetch', (event) => event.respondWith(handle(event.request)));
 
@@ -151,4 +145,30 @@ function contentType(path) {
     '.txt': 'text/plain; charset=utf-8',
     '.xml': 'application/xml; charset=utf-8',
   })[extname(path).toLowerCase()] ?? 'application/octet-stream'
+}
+
+function parseGlobalHeaders(source) {
+  const headers = {}
+  let inGlobalBlock = false
+
+  for (const rawLine of source.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (line === '/*') {
+      inGlobalBlock = true
+      continue
+    }
+    if (!inGlobalBlock) continue
+    if (line.startsWith('/')) break
+    if (!line) continue
+
+    const separator = line.indexOf(':')
+    if (separator < 1) throw new Error(`Invalid global header line in prototype/_headers: ${line}`)
+    headers[line.slice(0, separator)] = line.slice(separator + 1).trim()
+  }
+
+  const required = ['Content-Security-Policy', 'Referrer-Policy', 'X-Content-Type-Options', 'X-Frame-Options']
+  for (const name of required) {
+    if (!headers[name]) throw new Error(`prototype/_headers global block is missing ${name}`)
+  }
+  return headers
 }
