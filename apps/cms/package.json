@@ -19,7 +19,7 @@
     "@payloadcms/db-postgres": "3.88.0",
     "@payloadcms/next": "3.88.0",
     "cli-color": "2.0.4",
-    "graphql": "16.11.0",
+    "graphql": "17.0.2",
     "next": "15.4.11",
     "payload": "3.88.0",
     "react": "19.1.0",
