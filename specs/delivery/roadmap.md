@@ -17,7 +17,7 @@ Deliver a credible, data-driven M1 prototype first, then preserve a direct path 
 | M0 — Evidence and specification | Reference audit, current-model research, YouMind route study, Payload/GitHub feasibility, three specifications | All three requirement checklists complete; local links valid; no unresolved clarification | complete |
 | M1 — Data-driven prototype | Luxury Serif home, discover/filter state, prompt detail, prompt provenance, copy and safe generator demonstration | Chrome/data/UX gates pass; Safari automation exception is documented with exact enablement step | complete with manual Safari check |
 | M2a — CMS/export proof | Payload/Postgres, 100 reviewed items, deterministic public projection, data-only PR, Cloudflare public release, rollback and takedown rehearsal | CMS/export/Cloudflare acceptance suite and immutable Git release trace pass | in progress — CMS/export code and real-PG gates complete; reviewed inventory and protected Git release pending |
-| M2a-OS — Open-source delivery foundation | Approved GitHub repository under the selected owner, public monorepo baseline, licences/policies, protected `main`, existing `ancher-us-site` Worker Builds integration and private CMS deployment topology | Production/preview versions, release checks, secret boundary and SHA health probe are verified without publishing raw source data | local foundation complete; direct Worker fixture release live; public remote/protection pending |
+| M2a-OS — Open-source delivery foundation | Approved GitHub repository under the selected owner, public monorepo baseline, licences/policies, protected `main`, existing `ancher-us-site` Worker Builds integration and private CMS deployment topology | Production/preview versions, release checks, secret boundary and SHA health probe are verified without publishing raw source data | public repo/protected main and direct Worker release complete; Workers Builds Git App pending |
 | M2b — Scheduled ingestion | Authorized source adapter, six-hour hot lane, daily curation, durable three-day integrity pass, operational dashboards | Missed-window recovery, idempotency, quota and freshness SLOs pass | implementation complete locally; live API/host evidence pending |
 | M3 — Open production launch | Contribution workflow, legal/security review, generator integration, production locales, SEO and scale hardening | Production launch gates in Spec 003 pass | release gates implemented; content/legal/generator launch pending |
 
@@ -72,10 +72,10 @@ The three-day job uses elapsed-time eligibility rather than assuming the day-of-
 | --- | --- | --- |
 | Authorized X/API or compliant provider access | M2b live collection | M1 uses source-attributed fixtures; credentials remain blocked |
 | Translation/reconstruction provider | M2a/M2b automated enrichment | Schema and review states are specified; M1 content is editorial fixture data |
-| Media rights policy and takedown owner | Public source media | M1 uses drawn, source-linked previews |
+| Media rights policy and takedown owner | Public source media | M1 defaults to drawn previews and may show a `link_only` public post through X's official widget; no third-party media is copied into Git |
 | Ancher generator contract | Real generation hand-off | M1 shows payload/destination in a non-destructive demo state |
-| GitHub repository and protection rules | M2a public release | Repository shape and PR protocol are specified before initialization |
-| GitHub organization owner access + Cloudflare account/domain access | M2a-OS public delivery | Required only when creating the remote, configuring branch protection and attaching `ancher.us`; no local spec work relies on it |
+| GitHub repository and protection rules | M2a public release | Public repo, required CI, linear history and force-push/delete protection are active |
+| Cloudflare GitHub App access | M2a-OS public delivery | Still required to bind protected Git SHA deployments and owned previews to the existing Worker |
 | Private Node host, managed PostgreSQL and runtime secret store | M2a-OS/M2b | CMS can be locally verified first; production requires backup/restore, private ingress and scheduled-job configuration |
 
 ## Scope control

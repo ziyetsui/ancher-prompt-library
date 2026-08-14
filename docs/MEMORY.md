@@ -7,7 +7,8 @@ Shared working memory for this repository. Update this file whenever project-lev
 - Product stage: M2 local foundation approved; production content and external-service release gates remain open.
 - Latest public Worker release: `2ade100e38703b0d6d625b0108f6a6a6a6cfddad` on `ancher.us`.
 - Public content state: empty reviewed projection; fixture and SEO previews intentionally remain `noindex,follow`.
-- Active focus: approved GitHub remote/protection, managed CMS/PostgreSQL, real X API capability probe and first reviewed data release.
+- Public repository: `https://github.com/ziyetsui/ancher-prompt-library`; protected `main` and required CI are active.
+- Active focus: deploy the source-linked X fixture update, Cloudflare Workers Builds Git binding, managed CMS/PostgreSQL, official X API capability probe and first reviewed data release.
 
 ## Memory Map
 
@@ -41,3 +42,4 @@ Shared working memory for this repository. Update this file whenever project-lev
 - Implemented Payload/PostgreSQL, X API scheduling/persistence, revision-bound review, deterministic public export and released-only SEO materialization.
 - Passed 43 default CMS tests, 7 real-PostgreSQL integration tests, the production build, open-source boundary tests and Wrangler dry-run.
 - Published a safe fixture release to the existing `ancher-us-site` Worker; no fixture is indexable before reviewed data exists.
+- Added ten lazily hydrated, source-linked official X embeds for the `noindex` homepage fixture after the authorized Twitter241 preflight returned a monthly-quota HTTP 429; the production official-X ingestion boundary remains unchanged.

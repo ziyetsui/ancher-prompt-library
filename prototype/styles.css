@@ -465,6 +465,109 @@ button {
   height: 100%;
 }
 
+/* Real source media stays visually quiet and keeps its drawn fixture beneath it as a local failure state. */
+.real-media-gallery {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--ink);
+}
+
+.media-layout-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.media-layout-two,
+.media-layout-multi {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.real-media-frame {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  background: var(--paper-2);
+}
+
+.media-drawn-fallback,
+.real-media,
+.source-embed-host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.media-drawn-fallback {
+  background: var(--paper);
+}
+
+.real-media {
+  border: 0;
+  object-fit: contain;
+  background: var(--paper-2);
+}
+
+.real-media-frame[data-media-type="video"] .real-media {
+  object-fit: contain;
+  background: var(--ink);
+}
+
+.source-embed-host {
+  border: 0;
+  background: var(--paper);
+  opacity: 0;
+  overflow: hidden;
+}
+
+.source-embed-host iframe {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 178.58% !important;
+  max-width: none !important;
+  height: 178.58% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  transform: scale(0.56);
+  transform-origin: top left;
+}
+
+.source-embed-frame.is-loaded .source-embed-host {
+  opacity: 1;
+}
+
+.real-media-frame.is-fallback .real-media,
+.real-media-frame.is-fallback .source-embed-host {
+  display: none;
+}
+
+.media-source-link {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 4px 7px;
+  border: 1px solid rgba(245, 245, 242, 0.82);
+  background: rgba(9, 11, 12, 0.78);
+  color: var(--paper);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.media-source-link:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
 .preview-label {
   position: absolute;
   z-index: 1;
@@ -1162,6 +1265,16 @@ button {
   box-shadow: 10px 10px 0 var(--paper-3);
 }
 
+.detail-preview:has(> .real-media-gallery.media-layout-one) {
+  aspect-ratio: auto;
+}
+
+.detail-preview > .real-media-gallery.media-layout-one {
+  position: relative;
+  inset: auto;
+  aspect-ratio: var(--media-aspect, 4 / 3);
+}
+
 .detail-source {
   margin-top: 30px;
   border-top: 1px solid var(--ink);
@@ -1630,6 +1743,14 @@ button {
 
   .prompt-grid {
     grid-template-columns: 1fr;
+  }
+
+  .media-source-link {
+    top: 6px;
+    right: 6px;
+    min-height: 26px;
+    padding: 3px 6px;
+    font-size: 8px;
   }
 
   .prompt-card > p {

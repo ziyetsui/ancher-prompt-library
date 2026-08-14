@@ -28,6 +28,7 @@ pages remain `noindex,follow` and the sitemap contains no content URLs.
 | Public projection | PASS | Empty/pending/released states, manifest-last, canonical JSON, hashes, `managedPaths`, takedown and private-field rejection tested |
 | X ingestion implementation | PASS | Official API-only adapter, capability guard, six-hour/daily/72-hour logical schedules, pagination, budget fairness, query snapshots, removals and PostgreSQL token fencing implemented |
 | Secret boundary | PASS | Scanner covers code, `prototype/`, generated HTML and public projection; local env/reference/recording assets are Git-ignored |
+| GitHub release foundation | PASS | Public repository `ziyetsui/ancher-prompt-library`, protected `main`, required validation check, linear history and force-push/delete prevention verified |
 | Worker package | PASS | Wrangler 4.123.0 dry-run read 58 assets; Worker redirect, 404, release and noindex behavior tests passed |
 | Live fixture release | PASS | `https://ancher.us` serves release `2ade100e38703b0d6d625b0108f6a6a6a6cfddad`; root/keyword/404 carry noindex, trailing slash is 308 and `www` is 301 to root |
 | Edge convergence | PASS | Ten independent keyword-page probes returned the same release identifier after propagation |
@@ -48,7 +49,7 @@ pages remain `noindex,follow` and the sitemap contains no content URLs.
 
 | Gate | Why it remains open | Required evidence |
 | --- | --- | --- |
-| GitHub public remote | No approved writable Ancher repository/owner is available in the current connector | remote URL, initial push, protected `main`, required CI and CODEOWNERS |
+| Cloudflare Git deployment | The public repository exists, but the Cloudflare GitHub App is not yet bound to the existing Worker | Workers Builds production/preview run carrying the protected Git SHA |
 | Managed CMS/PostgreSQL | No production Node host, managed `DATABASE_URI`, secret manager, object storage or backup target is configured | production migration, health checks, backup/restore and access evidence |
 | Live X execution | Project has no `.env`/server secret containing `X_BEARER_TOKEN`; archive entitlement is unknown | redacted capability probe and bounded run report |
 | First indexable release | No 100-item independently reviewed public projection exists yet | approved export, data-only PR, released Git SHA, rights audit and indexed-page gates |
