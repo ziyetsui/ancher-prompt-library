@@ -2,7 +2,7 @@
 title: Ancher M2 Foundation Acceptance Report
 status: approved-with-external-gates
 date: 2026-08-15
-release: 2ade100e38703b0d6d625b0108f6a6a6a6cfddad
+release: 3455e1bf6f34ff85360f722eb0fd3d221a355b75
 ---
 
 # M2 Foundation Acceptance Report
@@ -30,7 +30,7 @@ pages remain `noindex,follow` and the sitemap contains no content URLs.
 | Secret boundary | PASS | Scanner covers code, `prototype/`, generated HTML and public projection; local env/reference/recording assets are Git-ignored |
 | GitHub release foundation | PASS | Public repository `ziyetsui/ancher-prompt-library`, protected `main`, required validation check, linear history and force-push/delete prevention verified |
 | Worker package | PASS | Wrangler 4.123.0 dry-run read 58 assets; Worker redirect, 404, release and noindex behavior tests passed |
-| Live fixture release | PASS | `https://ancher.us` serves release `2ade100e38703b0d6d625b0108f6a6a6a6cfddad`; root/keyword/404 carry noindex, trailing slash is 308 and `www` is 301 to root |
+| Live fixture release | PASS | `https://ancher.us` serves release `3455e1bf6f34ff85360f722eb0fd3d221a355b75` (deployment `b2e2d598-90e2-418b-9202-c6c735d7b4dc`); desktop and 390px mobile each load 10/10 official X widgets with zero runtime errors or horizontal overflow; root/keyword/404 carry noindex, trailing slash is 308 and `www` is 301 to root |
 | Edge convergence | PASS | Ten independent keyword-page probes returned the same release identifier after propagation |
 
 ## Publication state

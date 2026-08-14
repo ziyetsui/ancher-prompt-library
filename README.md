@@ -12,7 +12,7 @@ This working directory contains:
 
 The public repository is [ziyetsui/ancher-prompt-library](https://github.com/ziyetsui/ancher-prompt-library). Protected `main` requires the repository validation workflow, linear history and resolved review conversations; force-push and branch deletion are disabled. No official `X_BEARER_TOKEN` is configured. The user-authorized Twitter241 credential was used only for a redacted capability preflight, which returned the provider's monthly-quota HTTP 429 and triggered no collection run.
 
-The safe fixture frontend is live at [ancher.us](https://ancher.us) on Worker release `2ade100e38703b0d6d625b0108f6a6a6a6cfddad`. Because the reviewed public projection is still empty, the fixture and generated preview pages deliberately remain `noindex,follow`.
+The safe fixture frontend is live at [ancher.us](https://ancher.us) on Worker release `3455e1bf6f34ff85360f722eb0fd3d221a355b75`. It displays ten source-linked public X posts through the official widget without copying their media into Git or Ancher storage. Because the reviewed public projection is still empty, the fixture and generated preview pages deliberately remain `noindex,follow`.
 
 ## Architecture
 
