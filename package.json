@@ -20,6 +20,6 @@
     "build:worker:embedded": "node scripts/open-source/build-embedded-worker.mjs"
   },
   "devDependencies": {
-    "wrangler": "4.123.0"
+    "wrangler": "4.125.0"
   }
 }
